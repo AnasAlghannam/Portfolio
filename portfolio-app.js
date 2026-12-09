@@ -44,7 +44,6 @@ function App() {
       </header>
       <main id="main">
         <Hero />
-        <Metrics />
         <LiveDemo />
         <Projects />
         <Experience />

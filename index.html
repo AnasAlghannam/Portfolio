@@ -19,14 +19,14 @@
     --line: oklch(0.29 0.005 260);
     --text: oklch(0.95 0.004 260);
     --text-muted: oklch(0.77 0.006 260);
-    --text-dim: oklch(0.68 0.006 260);
+    --text-dim: oklch(0.77 0.006 260);
     --accent: oklch(0.82 0.09 75);
     --on-accent: oklch(0.2 0.01 60);
 
     --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
     --max: 1040px;
-    --measure: 66ch;
+    --measure: 60ch;
     --pad-x: clamp(24px, 5vw, 48px);
     --section-gap: clamp(var(--s8), 10vw, var(--s12));
     color-scheme: dark;
@@ -37,7 +37,7 @@
     --line: oklch(0.88 0.005 260);
     --text: oklch(0.2 0.008 260);
     --text-muted: oklch(0.4 0.008 260);
-    --text-dim: oklch(0.46 0.008 260);
+    --text-dim: oklch(0.4 0.008 260);
     --accent: oklch(0.48 0.13 60);
     --on-accent: oklch(0.99 0.003 80);
     color-scheme: light;
@@ -50,7 +50,7 @@
     background: var(--bg);
     color: var(--text);
     font-size: 17px;
-    line-height: 1.7;
+    line-height: 1.8;
     -webkit-font-smoothing: antialiased;
     overflow-wrap: break-word;
   }
@@ -110,13 +110,7 @@
     line-height: 1.4; letter-spacing: -0.015em; font-weight: 500;
   }
   .hero-tagline .accent { color: var(--accent); }
-  .hero-meta {
-    margin-top: var(--s8); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s4) var(--s6); max-width: 760px;
-  }
-  .hero-meta dt { font-size: 14px; color: var(--text-dim); line-height: 1.5; }
-  .hero-meta dd { font-size: 16px; color: var(--text); margin-top: 4px; line-height: 1.5; }
-  @media (max-width: 560px) { .hero-meta { grid-template-columns: 1fr; gap: var(--s3); } }
+  .hero-meta { margin-top: var(--s6); color: var(--text-muted); font-size: 16px; max-width: var(--measure); }
 
   /* METRICS */
   .metrics { padding-bottom: var(--section-gap); }
@@ -168,7 +162,7 @@
   .project-title { grid-column: 1; font-size: clamp(21px, 2.4vw, 26px); font-weight: 600; line-height: 1.3; letter-spacing: -0.02em; }
   .project-toggle:hover .project-title { color: var(--accent); }
   .project-meta { grid-column: 1; font-size: 14px; color: var(--text-dim); line-height: 1.5; }
-  .project-summary { grid-column: 1; margin-top: var(--s1); max-width: var(--measure); color: var(--text-muted); font-size: 17px; line-height: 1.7; font-weight: 400; }
+  .project-summary { grid-column: 1; margin-top: var(--s1); max-width: var(--measure); color: var(--text-muted); font-size: 17px; line-height: 1.8; font-weight: 400; }
   .project-chevron {
     grid-column: 2; grid-row: 1; width: 10px; height: 10px; margin-top: 10px; justify-self: end;
     border-right: 2px solid var(--text-dim); border-bottom: 2px solid var(--text-dim);

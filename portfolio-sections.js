@@ -36,12 +36,7 @@ function Hero() {
         <p className="hero-tagline">
           {d.tagline.pre} <span className="accent">{d.tagline.accent}</span> {d.tagline.post}
         </p>
-        <dl className="hero-meta">
-          <div><dt>Based</dt><dd>{d.location}</dd></div>
-          <div><dt>Local time</dt><dd>{time}</dd></div>
-          <div><dt>Education</dt><dd>{d.education.degree} · {d.education.school}</dd></div>
-          <div><dt>Latest</dt><dd>Research Assistant — Qatar University</dd></div>
-        </dl>
+        <p className="hero-meta">{d.location} · {d.education.degree}, {d.education.school} · {time}</p>
       </div>
     </section>
   );
@@ -184,7 +179,7 @@ function Project({ project, isOpen, onToggle }) {
       <h3>
         <button type="button" id={btnId} className="project-toggle" aria-expanded={isOpen} aria-controls={panelId} onClick={onToggle}>
           <span className="project-title">{project.title}</span>
-          <span className="project-meta">{project.tag} · {project.year}</span>
+          <span className="project-meta">{project.year}</span>
           <span className="project-summary">{project.summary}</span>
           <span className="project-chevron" aria-hidden="true" />
         </button>
