@@ -12,7 +12,7 @@ export default {
 
     const origin = request.headers.get("Origin") || "";
     if (!origin.startsWith(ALLOWED_ORIGIN) && !origin.startsWith("http://localhost")) {
-      return new Response("Forbidden", { status: 403 });
+      return cors(new Response("Forbidden", { status: 403 }));
     }
 
     let body;
@@ -27,24 +27,31 @@ export default {
       return cors(new Response("Missing messages", { status: 400 }));
     }
 
-    const userMessage = messages[messages.length - 1].content;
+    const userMessage = String(messages[messages.length - 1].content || "").slice(0, 20000);
 
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${env.GROQ_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: "llama-3.1-8b-instant",
-        messages: [{ role: "user", content: userMessage }],
-        max_tokens: 512,
-      }),
-    });
+    // Groq retires models from time to time. Try the configured model first, then fall back.
+    const candidates = [env.GROQ_MODEL, "llama-3.3-70b-versatile", "llama-3.1-8b-instant", "openai/gpt-oss-20b", "gemma2-9b-it"].filter(Boolean);
+    let response, lastErr = "";
+    for (const model of candidates) {
+      response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${env.GROQ_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model,
+          messages: [{ role: "user", content: userMessage }],
+          max_tokens: 512,
+        }),
+      });
+      if (response.ok) break;
+      lastErr = await response.text();
+      if (!/model_not_found|decommissioned|does not exist/i.test(lastErr)) break;
+    }
 
     if (!response.ok) {
-      const err = await response.text();
-      return cors(new Response(`Groq error: ${err}`, { status: 502 }));
+      return cors(new Response(`Groq error: ${lastErr}`, { status: 502 }));
     }
 
     const data = await response.json();

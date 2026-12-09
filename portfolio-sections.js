@@ -17,17 +17,6 @@ function SectionHead({ id, title, lede }) {
 
 function Hero() {
   const d = PORTFOLIO_DATA;
-  const [time, setTime] = useState("");
-  useEffect(() => {
-    const tick = () => {
-      const opts = { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Qatar", hour12: false };
-      setTime(new Date().toLocaleTimeString("en-GB", opts) + " AST");
-    };
-    tick();
-    const id = setInterval(tick, 30_000);
-    return () => clearInterval(id);
-  }, []);
-
   return (
     <section className="hero" id="top" aria-labelledby="hero-name">
       <div className="wrap">
@@ -36,7 +25,7 @@ function Hero() {
         <p className="hero-tagline">
           {d.tagline.pre} <span className="accent">{d.tagline.accent}</span> {d.tagline.post}
         </p>
-        <p className="hero-meta">{d.location} · {d.education.degree}, {d.education.school} · {time}</p>
+        <p className="hero-meta">{d.location} · {d.education.degree}{UI.sep}{d.education.school}</p>
       </div>
     </section>
   );
@@ -60,14 +49,8 @@ function Metrics() {
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-// Live AI demo — uses window.claude.complete
+// Live AI demo, uses window.claude.complete
 // ────────────────────────────────────────────────────────────────────────────
-const SUGGESTED_PROMPTS = [
-  "What kinds of AI projects has Anas built?",
-  "Summarise his reinforcement-learning research.",
-  "Is he a good fit for an AI Engineering role?",
-  "What's his strongest technical stack?"
-];
 
 function buildSystemPrompt() {
   const d = PORTFOLIO_DATA;
@@ -115,7 +98,7 @@ function LiveDemo() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: [
-            { role: "user", content: `${buildSystemPrompt()}\n\n## Question\n${question}` }
+            { role: "user", content: `${buildSystemPrompt()}\n\n## Question\n${question}${UI.answerIn}` }
           ]
         })
       });
@@ -131,7 +114,7 @@ function LiveDemo() {
       };
       step();
     } catch (err) {
-      setA("Couldn't reach the model just now — try again, or email Anas directly at " + PORTFOLIO_DATA.contact.email + ".");
+      setA(UI.askError + PORTFOLIO_DATA.contact.email + ".");
     } finally {
       setLoading(false);
     }
@@ -142,30 +125,30 @@ function LiveDemo() {
       <div className="wrap">
         <SectionHead
           id="ask-title"
-          title="Ask anything"
-          lede="AI-powered, embedded right here in the page. Ask about Anas's research, projects, or stack and get an answer grounded in his actual work. The model only knows what's on this page."
+          title={UI.askTitle}
+          lede={UI.askLede}
         />
         <div className="demo-prompts">
-          {SUGGESTED_PROMPTS.map((p) => (
+          {UI.prompts.map((p) => (
             <button key={p} className="demo-chip" onClick={() => { setQ(p); ask(p); }} disabled={loading}>{p}</button>
           ))}
         </div>
         <form className="demo-input-wrap" onSubmit={(e) => { e.preventDefault(); ask(); }}>
           <input
             className="demo-input"
-            aria-label="Your question"
-            placeholder="Ask about a project, paper, or skill…"
+            aria-label={UI.yourQuestion}
+            placeholder={UI.askPlaceholder}
             value={q}
             onChange={(e) => setQ(e.target.value)}
             disabled={loading}
           />
-          <button className="demo-send" type="submit" disabled={loading}>{loading ? "Asking…" : "Ask"}</button>
+          <button className="demo-send" type="submit" disabled={loading}>{loading ? UI.asking : UI.askBtn}</button>
         </form>
         <div className={`demo-output ${!touched ? "empty" : ""}`} aria-live="polite">
-          {!touched && "Answers appear here. Pick a suggestion above, or type your own."}
+          {!touched && UI.askEmpty}
           {touched && a}
         </div>
-        <p className="demo-credit">Llama 3.1 · Groq</p>
+        <p className="demo-credit">Powered by Groq</p>
       </div>
     </section>
   );
@@ -185,13 +168,13 @@ function Project({ project, isOpen, onToggle }) {
         </button>
       </h3>
       <div id={panelId} role="region" aria-labelledby={btnId} className="project-detail" hidden={!isOpen}>
-        <p className="detail-label">What it does</p>
+        <p className="detail-label">{UI.whatItDoes}</p>
         <ul className="detail-bullets">
           {project.highlights.map((h, i) => <li key={i}>{h}</li>)}
         </ul>
-        <p className="detail-label">Stack</p>
+        <p className="detail-label">{UI.stackLabel}</p>
         <p className="stack-text">{project.stack.join(" · ")}</p>
-        <p className="detail-role">Role: {project.role}</p>
+        <p className="detail-role">{UI.roleLabel}{project.role}</p>
       </div>
     </li>
   );
@@ -204,8 +187,8 @@ function Projects() {
       <div className="wrap">
         <SectionHead
           id="work-title"
-          title="Selected work"
-          lede="Five projects across active research, shipped product, and independent study. Select a project to see details."
+          title={UI.workTitle}
+          lede={UI.workLede}
         />
         <ul className="projects-list">
           {PORTFOLIO_DATA.projects.map((p) => (
@@ -223,8 +206,8 @@ function Experience() {
       <div className="wrap">
         <SectionHead
           id="exp-title"
-          title="Experience"
-          lede="Research, applied engineering, and infrastructure, across academic, corporate, and independent contexts."
+          title={UI.expTitle}
+          lede={UI.expLede}
         />
         <ul className="exp-list">
           {PORTFOLIO_DATA.experience.map((e, i) => (
@@ -253,8 +236,8 @@ function Skills() {
       <div className="wrap">
         <SectionHead
           id="stack-title"
-          title="Stack"
-          lede="Deep in the AI/ML stack (TensorFlow, PyTorch, Hugging Face) and equally comfortable in the front-end and embedded worlds."
+          title={UI.stackTitle}
+          lede={UI.stackLede}
         />
         <dl className="skills-list">
           {Object.keys(skills).map((cat) => (
@@ -265,7 +248,7 @@ function Skills() {
           ))}
         </dl>
 
-        <h3 className="subhead">Certificates</h3>
+        <h3 className="subhead">{UI.certs}</h3>
         <ul className="plain-list">
           {PORTFOLIO_DATA.certificates.map((c) => (
             <li key={c.title}>
@@ -275,11 +258,11 @@ function Skills() {
           ))}
         </ul>
 
-        <h3 className="subhead">Badges <span style={{ color: "var(--text-dim)", fontWeight: 400 }}>({badgeCount})</span></h3>
+        <h3 className="subhead">{UI.badges} <span style={{ color: "var(--text-dim)", fontWeight: 400 }}>({badgeCount})</span></h3>
         {PORTFOLIO_DATA.badges.map((group) => (
           <details key={group.issuer} className="badge-group">
             <summary>
-              <span className="sum-left">{group.issuer}<span className="count">{group.items.length} badges</span></span>
+              <span className="sum-left">{group.issuer}<span className="count">{group.items.length} {UI.badgesN}</span></span>
             </summary>
             <ul className="plain-list">
               {group.items.map((b) => (
@@ -299,7 +282,7 @@ function Skills() {
 // ────────────────────────────────────────────────────────────────────────────
 // Footer / contact
 // ────────────────────────────────────────────────────────────────────────────
-function Footer() {
+function ContactPage() {
   const c = PORTFOLIO_DATA.contact;
   const [form, setForm] = React.useState({ name: "", email: "", subject: "", message: "" });
   const [status, setStatus] = React.useState("idle"); // idle | sending | sent | error
@@ -332,9 +315,9 @@ function Footer() {
   }
 
   const fields = [
-    ["name", "Name", "text", "Your name", "name"],
-    ["email", "Email", "email", "your@email.com", "email"],
-    ["subject", "Subject", "text", "What's this about?", "off"]
+    ["name", UI.name, "text", UI.phName, "name"],
+    ["email", UI.email, "email", UI.phEmail, "email"],
+    ["subject", UI.subject, "text", UI.phSubject, "off"]
   ];
   const field = (k) => fields.find((f) => f[0] === k);
   const input = (k) => {
@@ -349,9 +332,9 @@ function Footer() {
   };
 
   return (
-    <footer className="footer" id="contact" aria-labelledby="contact-title">
+    <section className="section" id="contact" aria-labelledby="contact-title">
       <div className="wrap">
-        <h2 className="footer-title" id="contact-title">Let's build something intelligent</h2>
+        <h2 className="footer-title" id="contact-title">{UI.contactTitle}</h2>
         <div className="footer-grid">
           <ul className="footer-links">
             <li><a href={`mailto:${c.email}`}>{c.email}</a></li>
@@ -365,20 +348,47 @@ function Footer() {
             <div className="contact-row">{input("name")}{input("email")}</div>
             {input("subject")}
             <div className="contact-field">
-              <label className="contact-label" htmlFor="c-message">Message</label>
-              <textarea id="c-message" className="contact-input contact-textarea" placeholder="Your message..."
+              <label className="contact-label" htmlFor="c-message">{UI.message}</label>
+              <textarea id="c-message" className="contact-input contact-textarea" placeholder={UI.phMessage}
                 value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} required />
             </div>
             <button className="contact-submit" type="submit" disabled={status === "sending"}>
-              {status === "sending" ? "Sending..." : status === "sent" ? "Message sent" : "Send message"}
+              {status === "sending" ? UI.sending : status === "sent" ? UI.sent : UI.send}
             </button>
-            <p role="status">{status === "error" && <span className="contact-error">Something went wrong. Try emailing directly.</span>}</p>
+            <p role="status">{status === "error" && <span className="contact-error">{UI.sendError}</span>}</p>
           </form>
         </div>
-        <p className="footer-bottom">© {new Date().getFullYear()} Anas AlGhannam</p>
       </div>
+    </section>
+  );
+}
+
+function SiteFooter() {
+  return (
+    <footer className="site-footer">
+      <div className="wrap"><p>© {new Date().getFullYear()} Anas AlGhannam</p></div>
     </footer>
   );
 }
 
-Object.assign(window, { Reveal, Hero, Metrics, LiveDemo, Projects, Experience, Skills, Footer });
+function Explore({ pages }) {
+  return (
+    <section className="section explore" aria-labelledby="explore-title">
+      <div className="wrap">
+        <h2 className="section-title" id="explore-title">{UI.explore}</h2>
+        <ul className="explore-list">
+          {pages.map((p) => (
+            <li key={p.path}>
+              <a href={`#/${p.path}`}>
+                <span className="explore-name">{p.label}</span>
+                <span className="explore-desc">{p.desc}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+Object.assign(window, { Reveal, Hero, Metrics, LiveDemo, Projects, Experience, Skills, ContactPage, SiteFooter, Explore });
