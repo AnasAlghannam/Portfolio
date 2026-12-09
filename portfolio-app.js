@@ -3,7 +3,7 @@
 const { useEffect, useState } = React;
 
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
-  "accent": "#f6c177",
+  "accent": "#7fc8c2",
   "density": "regular",
   "dark": true
 }/*EDITMODE-END*/;
