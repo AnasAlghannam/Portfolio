@@ -293,6 +293,15 @@ function ContactPage() {
   const c = PORTFOLIO_DATA.contact;
   const [form, setForm] = React.useState({ name: "", email: "", subject: "", message: "" });
   const [status, setStatus] = React.useState("idle"); // idle | sending | sent | error
+  const [sentTo, setSentTo] = React.useState("");
+  const okRef = React.useRef(null);
+  React.useEffect(() => {
+    if (status === "sent" && okRef.current) {
+      okRef.current.focus();
+      const M = window.Motion;
+      if (M && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) M.animate(okRef.current, { opacity: [0, 1], transform: ["translateY(10px)", "translateY(0px)"] }, { duration: 0.5, ease: [0.22, 1, 0.36, 1] });
+    }
+  }, [status]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -311,6 +320,7 @@ function ContactPage() {
       });
       const data = await res.json();
       if (data.success) {
+        setSentTo(form.email);
         setStatus("sent");
         setForm({ name: "", email: "", subject: "", message: "" });
       } else {
@@ -351,6 +361,14 @@ function ContactPage() {
             <li><a href={c.credlyUrl} target="_blank" rel="noreferrer">Credly ↗</a></li>
             <li><span>{c.location}</span></li>
           </ul>
+          {status === "sent" ? (
+          <div className="contact-success" role="status" tabIndex={-1} ref={okRef}>
+            <svg className="success-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M7.5 12.5l3 3 6-6.5" /></svg>
+            <h3>{UI.sentTitle}</h3>
+            <p>{UI.sentText}<strong dir="ltr">{sentTo}</strong>.</p>
+            <button type="button" className="contact-submit" onClick={() => setStatus("idle")}>{UI.sentAgain}</button>
+          </div>
+          ) : (
           <form className="contact-form" onSubmit={handleSubmit}>
             <div className="contact-row">{input("name")}{input("email")}</div>
             {input("subject")}
@@ -360,13 +378,50 @@ function ContactPage() {
                 value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} required />
             </div>
             <button className="contact-submit" type="submit" disabled={status === "sending"}>
-              {status === "sending" ? UI.sending : status === "sent" ? UI.sent : UI.send}
+              {status === "sending" ? UI.sending : UI.send}
             </button>
             <p role="status">{status === "error" && <span className="contact-error">{UI.sendError}</span>}</p>
           </form>
+          )}
         </div>
       </div>
     </section>
+  );
+}
+
+function HomeAbout() {
+  const d = PORTFOLIO_DATA;
+  const [ra, roypow] = [d.experience[0], d.experience[1]];
+  const steps = [
+    { period: ra.period, title: `${ra.role}, ${ra.org}`, text: ra.bullets[0] },
+    { period: roypow.period, title: `${roypow.role}, ${roypow.org}`, text: roypow.bullets[0] },
+    { period: d.education.period, title: UI.gradTitle, text: `${d.education.degree}${UI.sep}${d.education.school}` }
+  ];
+  return (
+    <>
+      <section className="section about" aria-labelledby="about-title">
+        <div className="wrap">
+          <h2 className="section-title" id="about-title">{UI.aboutTitle}</h2>
+          <div className="about-body">
+            {UI.about.map((t, i) => <p key={i}>{t}</p>)}
+          </div>
+        </div>
+      </section>
+      <section className="section about" aria-labelledby="since-title">
+        <div className="wrap">
+          <SectionHead id="since-title" title={UI.sinceTitle} lede={UI.sinceLede} />
+          <ol className="timeline">
+            {steps.map((st, i) => (
+              <li key={i}>
+                <span className="tl-period">{st.period}</span>
+                <span className="tl-body"><strong>{st.title}</strong><span className="tl-text">{st.text}</span></span>
+              </li>
+            ))}
+          </ol>
+          <p className="tl-before">{UI.before}</p>
+        </div>
+      </section>
+    </>
   );
 }
 
@@ -378,24 +433,4 @@ function SiteFooter() {
   );
 }
 
-function Explore({ pages }) {
-  return (
-    <section className="section explore" aria-labelledby="explore-title">
-      <div className="wrap">
-        <h2 className="section-title" id="explore-title">{UI.explore}</h2>
-        <ul className="explore-list">
-          {pages.map((p) => (
-            <li key={p.path}>
-              <a href={`#/${p.path}`}>
-                <span className="explore-name">{p.label}</span>
-                <span className="explore-desc">{p.desc}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-Object.assign(window, { Reveal, Hero, Metrics, LiveDemo, Projects, Experience, Skills, ContactPage, SiteFooter, Explore });
+Object.assign(window, { Reveal, Hero, Metrics, LiveDemo, Projects, Experience, Skills, ContactPage, SiteFooter, HomeAbout });

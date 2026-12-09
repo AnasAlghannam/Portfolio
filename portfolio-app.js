@@ -1,4 +1,4 @@
-/* global React, ReactDOM, Hero, Metrics, LiveDemo, Projects, Experience, Skills, ContactPage, SiteFooter, Explore,
+/* global React, ReactDOM, Hero, Metrics, LiveDemo, Projects, Experience, Skills, ContactPage, SiteFooter, HomeAbout,
           TweaksPanel, TweakSection, TweakColor, TweakRadio, TweakToggle, useTweaks */
 const { useEffect, useState, useRef } = React;
 
@@ -135,7 +135,7 @@ function App() {
     const M = window.Motion;
     const main = document.getElementById("main");
     if (!M || !main || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const SEL = ".hero .wrap > *, .section-head, .demo-prompts, .demo-input-wrap, .project, .exp, .skill-row, .subhead, .plain-list li, .badge-group, .explore-list li, .contact-form, .footer-links, .footer-title";
+    const SEL = ".hero .wrap > *, .section-head, .demo-prompts, .demo-input-wrap, .project, .exp, .skill-row, .subhead, .plain-list li, .badge-group, .about-body p, .timeline li, .tl-before, .contact-form, .footer-links, .footer-title";
     const els = [...main.querySelectorAll(SEL)];
     els.forEach((el) => { el.style.opacity = "0"; });
     let n = 0;
@@ -157,7 +157,7 @@ function App() {
         <Nav route={route} dark={t.dark} onToggle={() => setTweak("dark", !t.dark)} lang={lang} onLang={onLang} />
       </header>
       <main id="main" tabIndex={-1} className={route === "home" ? "page page-home" : "page"}>
-        {page ? page.C() : (<><Hero /><Explore pages={PAGES.map((p) => ({ path: p.path, label: UI[p.k], desc: UI[p.d] }))} /></>)}
+        {page ? page.C() : (<><Hero /><HomeAbout /></>)}
       </main>
       <SiteFooter />
       <div className={`lang-overlay ${switching ? "on" : ""}`} aria-hidden="true">

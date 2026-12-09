@@ -3,6 +3,15 @@
 window.PORTFOLIO_EN = window.PORTFOLIO_DATA;
 
 const UI_EN = {
+  aboutTitle: "What I do",
+  about: [
+    "I am a computer engineer who turns machine-learning research into software people can use. At Qatar University I research how AI and ML can support Health Professions Education, and I build real-time generative-AI tools for clinical education sessions.",
+    "My work spans reinforcement learning, computer vision, generative AI and full-stack development: from training SAC-based agents for clinical resource allocation, to shipping a multilingual corporate web platform used across three language regions."
+  ],
+  sinceTitle: "Since graduating", sinceLede: "A short history of my professional work since finishing my degree.",
+  gradTitle: "Graduated", present: "Present",
+  before: "Before graduating: building supervisor at Qatar University (Feb 2024 to Mar 2025), and independent embedded-systems and IoT engineering (2020 to 2022).",
+  sentTitle: "Message sent", sentText: "Thank you for reaching out. I will reply to ", sentAgain: "Send another message",
   skip: "Skip to content", home: "Home", ask: "Ask", work: "Work", experience: "Experience", stack: "Stack", contact: "Contact",
   descAsk: "Ask an AI questions about my work", descWork: "Selected projects", descExp: "Where I have worked", descStack: "Tools, certificates and badges", descContact: "Get in touch",
   explore: "Explore",
@@ -24,6 +33,15 @@ const UI_EN = {
 };
 
 const UI_AR = {
+  aboutTitle: "ماذا أفعل",
+  about: [
+    "أنا مهندس حاسوب أحوّل أبحاث تعلم الآلة إلى برمجيات يستخدمها الناس. في جامعة قطر أبحث في كيفية دعم الذكاء الاصطناعي وتعلم الآلة لتعليم المهن الصحية، وأبني أدوات لحظية بالذكاء الاصطناعي التوليدي لجلسات التعليم السريري.",
+    "يمتد عملي بين التعلم المعزز والرؤية الحاسوبية والذكاء الاصطناعي التوليدي وتطوير الويب المتكامل: من تدريب وكلاء SAC لتوزيع الموارد السريرية، إلى إطلاق منصة ويب مؤسسية متعددة اللغات تخدم ثلاث مناطق لغوية."
+  ],
+  sinceTitle: "منذ التخرج", sinceLede: "نبذة موجزة عن مسيرتي المهنية منذ إنهاء دراستي.",
+  gradTitle: "التخرج", present: "إلى الآن",
+  before: "قبل التخرج: مشرف مبنى في جامعة قطر (فبراير 2024 إلى مارس 2025)، ومهندس مستقل للأنظمة المدمجة وإنترنت الأشياء (2020 إلى 2022).",
+  sentTitle: "تم إرسال الرسالة", sentText: "شكرًا لتواصلك. سأرد على ", sentAgain: "إرسال رسالة أخرى",
   skip: "انتقل إلى المحتوى", home: "الرئيسية", ask: "اسأل", work: "الأعمال", experience: "الخبرات", stack: "التقنيات", contact: "تواصل",
   descAsk: "اسأل الذكاء الاصطناعي عن أعمالي", descWork: "مشاريع مختارة", descExp: "أين عملت", descStack: "الأدوات والشهادات والشارات", descContact: "راسلني",
   explore: "استكشف",
@@ -50,7 +68,7 @@ const DATA_AR = {
   location: "الدوحة، قطر",
   tagline: { pre: "أبني أنظمة ذكاء اصطناعي", accent: "جاهزة للإنتاج", post: "تمتد من وكلاء التعلم المعزز وخطوط الرؤية الحاسوبية إلى منصات الويب متعددة اللغات." },
   summary: "مهندس حاسوب يحوّل أبحاث تعلم الآلة المعقدة إلى أنظمة يستخدمها الناس فعلًا. يعمل حاليًا على تطبيقات الذكاء الاصطناعي في تعليم المهن الصحية بجامعة قطر، ويبني أدوات تفاعلية بالذكاء الاصطناعي التوليدي.",
-  education: { degree: "بكالوريوس هندسة الحاسوب", school: "جامعة قطر" },
+  education: { degree: "بكالوريوس هندسة الحاسوب", school: "جامعة قطر", period: "ربيع 2025" },
   projects: [
     { tag: "أداة بحثية فعّالة", year: "2025 إلى الآن", title: "مساعد جلسات IPE",
       summary: "مساعد سطح مكتب متعدد المنصات لتيسير الجلسات بالذكاء الاصطناعي مباشرة في جلسات التعليم المشترك بين المهن الصحية بجامعة قطر.",
