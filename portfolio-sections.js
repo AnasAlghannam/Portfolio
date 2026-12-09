@@ -1,131 +1,64 @@
 /* global React, PORTFOLIO_DATA */
 const { useState, useEffect, useRef } = React;
 
-// ────────────────────────────────────────────────────────────────────────────
-// Reveal-on-scroll helper
-// ────────────────────────────────────────────────────────────────────────────
-function Reveal({ children, delay = 0, as: Tag = "div", className = "", ...rest }) {
-  const ref = useRef(null);
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) { setTimeout(() => setShown(true), delay); io.disconnect(); } },
-      { threshold: 0.12, rootMargin: "0px 0px -10% 0px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [delay]);
-  return (
-    <Tag ref={ref} className={`reveal ${shown ? "in" : ""} ${className}`} {...rest}>
-      {children}
-    </Tag>
-  );
+// Reveal is intentionally a plain wrapper: no scroll animation, no hidden content.
+function Reveal({ children, as: Tag = "div", className = "", delay, ...rest }) {
+  return <Tag className={className} {...rest}>{children}</Tag>;
 }
 
-// ────────────────────────────────────────────────────────────────────────────
-// Hero
-// ────────────────────────────────────────────────────────────────────────────
-const NAME_FONTS = [
-  { cls: "fnt-poppins",    label: "Poppins" },
-  { cls: "fnt-instrument", label: "Instrument Serif" },
-  { cls: "fnt-grotesk",    label: "Space Grotesk" },
-  { cls: "fnt-dmserif",    label: "DM Serif Display" },
-  { cls: "fnt-syne",       label: "Syne" },
-  { cls: "fnt-mono",       label: "JetBrains Mono" }
-];
+function SectionHead({ id, title, lede }) {
+  return (
+    <div className="section-head">
+      <h2 className="section-title" id={id}>{title}</h2>
+      {lede && <p className="section-lede">{lede}</p>}
+    </div>
+  );
+}
 
 function Hero() {
   const d = PORTFOLIO_DATA;
   const [time, setTime] = useState("");
-  const [fontIdx, setFontIdx] = useState(0);
-
   useEffect(() => {
     const tick = () => {
-      const now = new Date();
       const opts = { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Qatar", hour12: false };
-      setTime(now.toLocaleTimeString("en-GB", opts) + " AST");
+      setTime(new Date().toLocaleTimeString("en-GB", opts) + " AST");
     };
     tick();
     const id = setInterval(tick, 30_000);
     return () => clearInterval(id);
   }, []);
 
-  // Cycle the display font every 3 seconds
-  useEffect(() => {
-    const id = setInterval(() => {
-      setFontIdx((i) => (i + 1) % NAME_FONTS.length);
-    }, 3000);
-    return () => clearInterval(id);
-  }, []);
-
   return (
-    <section className="hero" id="top" data-screen-label="Hero">
-      <div className="hero-grid">
-        <Reveal>
-          <div className="hero-meta" style={{ marginTop: "20px", marginBottom: "0" }}>
-            <div className="hero-meta-item">
-              <div className="label">Based</div>
-              <div className="val">{d.location}</div>
-            </div>
-            <div className="hero-meta-item">
-              <div className="label">Local time</div>
-              <div className="val mono">{time}</div>
-            </div>
-            <div className="hero-meta-item">
-              <div className="label">Education</div>
-              <div className="val">{d.education.degree} · {d.education.school}</div>
-            </div>
-            <div className="hero-meta-item">
-              <div className="label">Latest</div>
-              <div className="val">Research Assistant — Qatar University</div>
-            </div>
-          </div>
-
-          <h1 className="hero-name" data-comment-anchor="hero-name" aria-label="Anas AlGhannam">
-            <span className="hero-name-stack">
-              <span className="hero-name-ghost" aria-hidden="true">Anas AlGhannam</span>
-              {NAME_FONTS.map((f, i) => (
-                <span
-                  key={f.cls}
-                  className={`hero-name-layer ${f.cls} ${i === fontIdx ? "is-active" : ""}`}
-                  aria-hidden={i === fontIdx ? "false" : "true"}
-                >
-                  Anas <span className="it">AlGhannam</span>
-                </span>
-              ))}
-            </span>
-          </h1>
-
-          <div className="hero-roles">
-            {d.roles.map((r) => <span key={r}>{r}</span>)}
-          </div>
-        </Reveal>
-
-        <Reveal delay={120}>
-          <p className="hero-tagline">
-            {d.tagline.pre} <span className="accent">{d.tagline.accent}</span> {d.tagline.post}
-          </p>
-        </Reveal>
+    <section className="hero" id="top" aria-labelledby="hero-name">
+      <div className="wrap">
+        <h1 className="hero-name" id="hero-name">{d.name}</h1>
+        <p className="hero-roles">{d.roles.join(" · ")}</p>
+        <p className="hero-tagline">
+          {d.tagline.pre} <span className="accent">{d.tagline.accent}</span> {d.tagline.post}
+        </p>
+        <dl className="hero-meta">
+          <div><dt>Based</dt><dd>{d.location}</dd></div>
+          <div><dt>Local time</dt><dd>{time}</dd></div>
+          <div><dt>Education</dt><dd>{d.education.degree} · {d.education.school}</dd></div>
+          <div><dt>Latest</dt><dd>Research Assistant — Qatar University</dd></div>
+        </dl>
       </div>
     </section>
   );
 }
 
-// ────────────────────────────────────────────────────────────────────────────
-// Metrics strip
-// ────────────────────────────────────────────────────────────────────────────
 function Metrics() {
   return (
     <section className="metrics" aria-label="Selected metrics">
-      <div className="metrics-grid">
-        {PORTFOLIO_DATA.metrics.map((m, i) => (
-          <Reveal key={i} delay={i * 80}>
-            <div className="metric-num">{m.value}</div>
-            <div className="metric-label">{m.label}</div>
-          </Reveal>
-        ))}
+      <div className="wrap">
+        <ul className="metrics-grid">
+          {PORTFOLIO_DATA.metrics.map((m, i) => (
+            <li key={i}>
+              <div className="metric-num">{m.value}</div>
+              <div className="metric-label">{m.label}</div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -210,256 +143,159 @@ function LiveDemo() {
   }
 
   return (
-    <section className="section" id="ask" data-screen-label="Ask">
-      <div className="section-inner">
-        <div className="section-head">
-          <div>
-            <div className="section-num">01 · LIVE</div>
-            <h2 className="section-title">Ask <span className="it">anything.</span></h2>
-          </div>
-          <div className="section-lede">
-            AI-powered, embedded right here in the page. Ask about Anas's research, projects, or stack and get an answer
-            grounded in his actual work. The model only knows what's on this page.
-          </div>
+    <section className="section" id="ask" aria-labelledby="ask-title">
+      <div className="wrap">
+        <SectionHead
+          id="ask-title"
+          title="Ask anything"
+          lede="AI-powered, embedded right here in the page. Ask about Anas's research, projects, or stack and get an answer grounded in his actual work. The model only knows what's on this page."
+        />
+        <div className="demo-prompts">
+          {SUGGESTED_PROMPTS.map((p) => (
+            <button key={p} className="demo-chip" onClick={() => { setQ(p); ask(p); }} disabled={loading}>{p}</button>
+          ))}
         </div>
-
-        <Reveal>
-          <div className="demo">
-            <div className="demo-head">
-              <h3>An <span className="it">AI portfolio</span> deserves a real AI inside it.</h3>
-              <div className="demo-badge">Llama 3.1 · Groq</div>
-            </div>
-
-            <div className="demo-prompts">
-              {SUGGESTED_PROMPTS.map((p) => (
-                <button
-                  key={p}
-                  className="demo-chip"
-                  onClick={() => { setQ(p); ask(p); }}
-                  disabled={loading}
-                >{p}</button>
-              ))}
-            </div>
-
-            <form
-              className="demo-input-wrap"
-              onSubmit={(e) => { e.preventDefault(); ask(); }}
-            >
-              <input
-                className="demo-input"
-                placeholder="Ask about a project, paper, or skill…"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                disabled={loading}
-              />
-              <button className="demo-send" type="submit" disabled={loading}>
-                {loading ? "ASKING…" : "ASK →"}
-              </button>
-            </form>
-
-            <div className={`demo-output ${!touched ? "empty" : ""}`}>
-              {!touched && "Answers stream in here. Pick a suggestion above, or type your own."}
-              {touched && a}
-              {loading && !a && <span className="typing-cursor" />}
-              {!loading && touched && a && <span className="typing-cursor" />}
-            </div>
-          </div>
-        </Reveal>
+        <form className="demo-input-wrap" onSubmit={(e) => { e.preventDefault(); ask(); }}>
+          <input
+            className="demo-input"
+            aria-label="Your question"
+            placeholder="Ask about a project, paper, or skill…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            disabled={loading}
+          />
+          <button className="demo-send" type="submit" disabled={loading}>{loading ? "Asking…" : "Ask"}</button>
+        </form>
+        <div className={`demo-output ${!touched ? "empty" : ""}`} aria-live="polite">
+          {!touched && "Answers appear here. Pick a suggestion above, or type your own."}
+          {touched && a}
+        </div>
+        <p className="demo-credit">Llama 3.1 · Groq</p>
       </div>
     </section>
   );
 }
 
-// ────────────────────────────────────────────────────────────────────────────
-// Projects
-// ────────────────────────────────────────────────────────────────────────────
-function Project({ project, index, isOpen, onToggle }) {
-  const num = String(index + 1).padStart(2, "0");
+function Project({ project, isOpen, onToggle }) {
+  const btnId = `proj-btn-${project.id}`;
+  const panelId = `proj-panel-${project.id}`;
   return (
-    <div className={`project ${isOpen ? "expanded" : ""}`} onClick={onToggle} data-screen-label={`Project · ${project.title}`}>
-      <div className="project-num">{num}</div>
-      <div className="project-titleblock">
-        <h3>{project.title}</h3>
-        <div className="project-tag">
-          <span className="tag">{project.tag}</span>
-          <span className="project-year">{project.year}</span>
-        </div>
+    <li className="project">
+      <h3>
+        <button type="button" id={btnId} className="project-toggle" aria-expanded={isOpen} aria-controls={panelId} onClick={onToggle}>
+          <span className="project-title">{project.title}</span>
+          <span className="project-meta">{project.tag} · {project.year}</span>
+          <span className="project-summary">{project.summary}</span>
+          <span className="project-chevron" aria-hidden="true" />
+        </button>
+      </h3>
+      <div id={panelId} role="region" aria-labelledby={btnId} className="project-detail" hidden={!isOpen}>
+        <p className="detail-label">What it does</p>
+        <ul className="detail-bullets">
+          {project.highlights.map((h, i) => <li key={i}>{h}</li>)}
+        </ul>
+        <p className="detail-label">Stack</p>
+        <p className="stack-text">{project.stack.join(" · ")}</p>
+        <p className="detail-role">Role: {project.role}</p>
       </div>
-      <div className="project-summary">{project.summary}</div>
-      <div className="project-arrow">→</div>
-
-      <div className="project-detail" onClick={(e) => e.stopPropagation()}>
-        <div className="detail-grid">
-          <div>
-            <div className="label detail-label">What it does</div>
-            <ul className="detail-bullets">
-              {project.highlights.map((h, i) => <li key={i}>{h}</li>)}
-            </ul>
-          </div>
-          <div>
-            <div className="label detail-label">Stack</div>
-            <div className="stack-pills">
-              {project.stack.map((s) => <span key={s} className="pill">{s}</span>)}
-            </div>
-            <div className="detail-role">{project.role}</div>
-          </div>
-        </div>
-      </div>
-    </div>
+    </li>
   );
 }
 
 function Projects() {
   const [openId, setOpenId] = useState(PORTFOLIO_DATA.projects[0].id);
   return (
-    <section className="section" id="work" data-screen-label="Work">
-      <div className="section-inner">
-        <div className="section-head">
-          <div>
-            <div className="section-num">02 · WORK</div>
-            <h2 className="section-title">Selected <span className="it">work.</span></h2>
-          </div>
-          <div className="section-lede">
-            Five projects across active research, shipped product, and independent study. Click any row to expand.
-          </div>
-        </div>
-
-        <Reveal>
-          <div className="projects-list">
-            {PORTFOLIO_DATA.projects.map((p, i) => (
-              <Project
-                key={p.id}
-                project={p}
-                index={i}
-                isOpen={openId === p.id}
-                onToggle={() => setOpenId(openId === p.id ? null : p.id)}
-              />
-            ))}
-          </div>
-        </Reveal>
+    <section className="section" id="work" aria-labelledby="work-title">
+      <div className="wrap">
+        <SectionHead
+          id="work-title"
+          title="Selected work"
+          lede="Five projects across active research, shipped product, and independent study. Select a project to see details."
+        />
+        <ul className="projects-list">
+          {PORTFOLIO_DATA.projects.map((p) => (
+            <Project key={p.id} project={p} isOpen={openId === p.id} onToggle={() => setOpenId(openId === p.id ? null : p.id)} />
+          ))}
+        </ul>
       </div>
     </section>
   );
 }
 
-// ────────────────────────────────────────────────────────────────────────────
-// Experience
-// ────────────────────────────────────────────────────────────────────────────
 function Experience() {
   return (
-    <section className="section" id="experience" data-screen-label="Experience">
-      <div className="section-inner">
-        <div className="section-head">
-          <div>
-            <div className="section-num">03 · EXPERIENCE</div>
-            <h2 className="section-title">Where I've <span className="it">worked.</span></h2>
-          </div>
-          <div className="section-lede">
-            Research, applied engineering, and infrastructure — across academic, corporate, and independent contexts.
-          </div>
-        </div>
-
-        <Reveal>
-          <div className="exp-list">
-            {PORTFOLIO_DATA.experience.map((e, i) => (
-              <div className="exp" key={i}>
-                <div className="exp-period">{e.period}</div>
-                <div>
-                  <h3 className="exp-role">{e.role}</h3>
-                  <div className="exp-org">{e.org}<span className="type">· {e.type}</span></div>
-                  <ul className="exp-bullets">
-                    {e.bullets.map((b, j) => <li key={j}>{b}</li>)}
-                  </ul>
-                </div>
+    <section className="section" id="experience" aria-labelledby="exp-title">
+      <div className="wrap">
+        <SectionHead
+          id="exp-title"
+          title="Experience"
+          lede="Research, applied engineering, and infrastructure, across academic, corporate, and independent contexts."
+        />
+        <ul className="exp-list">
+          {PORTFOLIO_DATA.experience.map((e, i) => (
+            <li className="exp" key={i}>
+              <div className="exp-period">{e.period}</div>
+              <div>
+                <h3 className="exp-role">{e.role}</h3>
+                <p className="exp-org">{e.org} · {e.type}</p>
+                <ul className="exp-bullets">
+                  {e.bullets.map((b, j) => <li key={j}>{b}</li>)}
+                </ul>
               </div>
-            ))}
-          </div>
-        </Reveal>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
 }
 
-// ────────────────────────────────────────────────────────────────────────────
-// Skills + certifications
-// ────────────────────────────────────────────────────────────────────────────
 function Skills() {
   const skills = PORTFOLIO_DATA.skills;
-  const cats = Object.keys(skills);
+  const badgeCount = PORTFOLIO_DATA.badges.reduce((n, g) => n + g.items.length, 0);
   return (
-    <section className="section" id="stack" data-screen-label="Stack">
-      <div className="section-inner">
-        <div className="section-head">
-          <div>
-            <div className="section-num">04 · STACK</div>
-            <h2 className="section-title">Tools of the <span className="it">trade.</span></h2>
-          </div>
-          <div className="section-lede">
-            Deep in the AI/ML stack — TensorFlow, PyTorch, Hugging Face — and equally comfortable in the front-end and embedded worlds.
-          </div>
-        </div>
-
-        <Reveal>
-          <div className="skills-grid">
-            {cats.map((cat, i) => (
-              <div key={cat}>
-                <div className="label skill-cat-label">
-                  <span className="num">{String(i + 1).padStart(2, "0")}</span>{cat}
-                </div>
-                <div className="skill-pills">
-                  {skills[cat].map((s) => <span key={s} className="skill-pill">{s}</span>)}
-                </div>
-              </div>
-            ))}
-          </div>
-        </Reveal>
-
-        <Reveal delay={120}>
-          <div className="certs">
-            <div className="label" style={{ marginBottom: "24px" }}>
-              <span style={{ color: "var(--accent)", marginRight: 8 }}>+</span>Certificates · {PORTFOLIO_DATA.certificates.length}
+    <section className="section" id="stack" aria-labelledby="stack-title">
+      <div className="wrap">
+        <SectionHead
+          id="stack-title"
+          title="Stack"
+          lede="Deep in the AI/ML stack (TensorFlow, PyTorch, Hugging Face) and equally comfortable in the front-end and embedded worlds."
+        />
+        <dl className="skills-list">
+          {Object.keys(skills).map((cat) => (
+            <div className="skill-row" key={cat}>
+              <dt>{cat}</dt>
+              <dd>{skills[cat].join(", ")}</dd>
             </div>
-            <div className="cert-cards-grid">
-              {PORTFOLIO_DATA.certificates.map((c) => (
-                <div key={c.title} className="cert-card">
-                  <img src={c.logo} alt={c.issuer} className="cert-card-logo" />
-                  <div className="cert-card-body">
-                    <span className="cert-card-title">{c.title}</span>
-                    <span className="cert-card-issuer">{c.issuer}</span>
-                    <span className="cert-card-date">{c.date}</span>
-                  </div>
-                </div>
+          ))}
+        </dl>
+
+        <h3 className="subhead">Certificates</h3>
+        <ul className="plain-list">
+          {PORTFOLIO_DATA.certificates.map((c) => (
+            <li key={c.title}>
+              <span className="li-title">{c.title}<span className="li-sub">{c.issuer}</span></span>
+              <span className="li-date">{c.date}</span>
+            </li>
+          ))}
+        </ul>
+
+        <h3 className="subhead">Badges <span style={{ color: "var(--text-dim)", fontWeight: 400 }}>({badgeCount})</span></h3>
+        {PORTFOLIO_DATA.badges.map((group) => (
+          <details key={group.issuer} className="badge-group">
+            <summary>
+              <span className="sum-left">{group.issuer}<span className="count">{group.items.length} badges</span></span>
+            </summary>
+            <ul className="plain-list">
+              {group.items.map((b) => (
+                <li key={b.title}>
+                  <span className="li-title">{b.title}</span>
+                  <span className="li-date">{b.date}</span>
+                </li>
               ))}
-            </div>
-          </div>
-        </Reveal>
-
-        <Reveal delay={180}>
-          <div className="certs" style={{ marginTop: "48px" }}>
-            <div className="label" style={{ marginBottom: "24px" }}>
-              <span style={{ color: "var(--accent)", marginRight: 8 }}>+</span>
-              Badges · {PORTFOLIO_DATA.badges.reduce((n, g) => n + g.items.length, 0)}
-            </div>
-            {PORTFOLIO_DATA.badges.map((group) => (
-              <div key={group.issuer} className="cert-group">
-                <div className="cert-group-header">
-                  <img src={group.logo} alt={group.issuer} className="cert-issuer-logo" />
-                </div>
-                <div className="cert-badges-grid">
-                  {group.items.map((b) => (
-                    <div key={b.title} className="cert-badge-card">
-                      <img src={b.img} alt={b.title} className="cert-badge-img" />
-                      <div className="cert-badge-info">
-                        <span className="cert-badge-title">{b.title}</span>
-                        <span className="cert-badge-date">{b.date}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </Reveal>
+            </ul>
+          </details>
+        ))}
       </div>
     </section>
   );
@@ -500,96 +336,54 @@ function Footer() {
     }
   }
 
-  const linkBar = (
-    <div className="footer-link-bar">
-      <a href={`mailto:${c.email}`}>{c.email}</a>
-      <span className="footer-link-sep">·</span>
-      <a href={`tel:${c.phone.replace(/\s/g, "")}`}>{c.phone}</a>
-      <span className="footer-link-sep">·</span>
-      <a href={c.githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a>
-      <span className="footer-link-sep">·</span>
-      <a href={c.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn ↗</a>
-      <span className="footer-link-sep">·</span>
-      <a href={c.credlyUrl} target="_blank" rel="noreferrer">Credly ↗</a>
-      <span className="footer-link-sep">·</span>
-      <span>{c.location}</span>
-    </div>
-  );
+  const fields = [
+    ["name", "Name", "text", "Your name", "name"],
+    ["email", "Email", "email", "your@email.com", "email"],
+    ["subject", "Subject", "text", "What's this about?", "off"]
+  ];
+  const field = (k) => fields.find((f) => f[0] === k);
+  const input = (k) => {
+    const [, label, type, ph, ac] = field(k);
+    return (
+      <div className="contact-field">
+        <label className="contact-label" htmlFor={`c-${k}`}>{label}</label>
+        <input id={`c-${k}`} className="contact-input" type={type} placeholder={ph} autoComplete={ac}
+          value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} required />
+      </div>
+    );
+  };
 
   return (
-    <footer className="footer" id="contact" data-screen-label="Contact">
-      <div className="footer-inner">
-        <Reveal>{linkBar}</Reveal>
-
-        <Reveal delay={80}>
-          <div className="footer-top-body">
-            <h2 className="footer-title">
-              Let's build something <span className="it">intelligent.</span>
-            </h2>
-
-            <form className="contact-form" onSubmit={handleSubmit}>
-              <div className="contact-row">
-                <div className="contact-field">
-                  <label className="contact-label">Name</label>
-                  <input
-                    className="contact-input"
-                    type="text"
-                    placeholder="Your name"
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    required
-                  />
-                </div>
-                <div className="contact-field">
-                  <label className="contact-label">Email</label>
-                  <input
-                    className="contact-input"
-                    type="email"
-                    placeholder="your@email.com"
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    required
-                  />
-                </div>
-              </div>
-              <div className="contact-field">
-                <label className="contact-label">Subject</label>
-                <input
-                  className="contact-input"
-                  type="text"
-                  placeholder="What's this about?"
-                  value={form.subject}
-                  onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="contact-field">
-                <label className="contact-label">Message</label>
-                <textarea
-                  className="contact-input contact-textarea"
-                  placeholder="Your message..."
-                  value={form.message}
-                  onChange={(e) => setForm({ ...form, message: e.target.value })}
-                  required
-                />
-              </div>
-              <button className="contact-submit" type="submit" disabled={status === "sending"}>
-                {status === "sending" ? "Sending..." : status === "sent" ? "Message sent" : "Send message"}
-              </button>
-              {status === "error" && (
-                <p className="contact-error">Something went wrong — try emailing directly.</p>
-              )}
-            </form>
-          </div>
-        </Reveal>
-
-        <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Anas AlGhannam</span>
+    <footer className="footer" id="contact" aria-labelledby="contact-title">
+      <div className="wrap">
+        <h2 className="footer-title" id="contact-title">Let's build something intelligent</h2>
+        <div className="footer-grid">
+          <ul className="footer-links">
+            <li><a href={`mailto:${c.email}`}>{c.email}</a></li>
+            <li><a href={`tel:${c.phone.replace(/\s/g, "")}`}>{c.phone}</a></li>
+            <li><a href={c.githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a></li>
+            <li><a href={c.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn ↗</a></li>
+            <li><a href={c.credlyUrl} target="_blank" rel="noreferrer">Credly ↗</a></li>
+            <li><span>{c.location}</span></li>
+          </ul>
+          <form className="contact-form" onSubmit={handleSubmit}>
+            <div className="contact-row">{input("name")}{input("email")}</div>
+            {input("subject")}
+            <div className="contact-field">
+              <label className="contact-label" htmlFor="c-message">Message</label>
+              <textarea id="c-message" className="contact-input contact-textarea" placeholder="Your message..."
+                value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} required />
+            </div>
+            <button className="contact-submit" type="submit" disabled={status === "sending"}>
+              {status === "sending" ? "Sending..." : status === "sent" ? "Message sent" : "Send message"}
+            </button>
+            <p role="status">{status === "error" && <span className="contact-error">Something went wrong. Try emailing directly.</span>}</p>
+          </form>
         </div>
+        <p className="footer-bottom">© {new Date().getFullYear()} Anas AlGhannam</p>
       </div>
     </footer>
   );
 }
 
-// Export to window
 Object.assign(window, { Reveal, Hero, Metrics, LiveDemo, Projects, Experience, Skills, Footer });
