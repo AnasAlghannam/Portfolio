@@ -15,11 +15,18 @@ function SectionHead({ id, title, lede }) {
   );
 }
 
+function Avatar({ name }) {
+  const [ok, setOk] = useState(true);
+  if (!ok) return null;
+  return <img className="avatar" src="assets/profile.jpg?v=1" alt={name} width="120" height="120" decoding="async" onError={() => setOk(false)} />;
+}
+
 function Hero() {
   const d = PORTFOLIO_DATA;
   return (
     <section className="hero" id="top" aria-labelledby="hero-name">
       <div className="wrap">
+        <Avatar name={d.name} />
         <h1 className="hero-name" id="hero-name">{d.name}</h1>
         <p className="hero-roles">{d.roles.join(" · ")}</p>
         <p className="hero-tagline">

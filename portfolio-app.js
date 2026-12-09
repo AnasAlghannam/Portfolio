@@ -1,6 +1,6 @@
 /* global React, ReactDOM, Hero, Metrics, LiveDemo, Projects, Experience, Skills, ContactPage, SiteFooter, Explore,
           TweaksPanel, TweakSection, TweakColor, TweakRadio, TweakToggle, useTweaks */
-const { useEffect, useState } = React;
+const { useEffect, useState, useRef } = React;
 
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "accent": "#7fc8c2",
@@ -93,14 +93,27 @@ function App() {
     try { return localStorage.getItem("lang") === "ar" ? "ar" : "en"; } catch { return "en"; }
   });
   window.applyLanguage(lang); // sets PORTFOLIO_DATA, UI, <html lang/dir> before children render
+  const [switching, setSwitching] = useState(false);
   const onLang = () => {
+    if (switching) return;
     const next = lang === "ar" ? "en" : "ar";
     try { localStorage.setItem("lang", next); } catch {}
-    setLang(next);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { setLang(next); return; }
+    setSwitching(true);               // overlay fades in
+    setTimeout(() => setLang(next), 380);   // swap content while covered
+    setTimeout(() => setSwitching(false), 900);
   };
 
+  const firstTheme = useRef(true);
   useEffect(() => {
     document.documentElement.dataset.theme = t.dark ? "dark" : "light";
+    if (firstTheme.current) { firstTheme.current = false; return; }
+    const M = window.Motion;
+    const icon = document.querySelector(".nav-theme-toggle:not(.nav-lang) .theme-icon");
+    if (M && icon && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      M.animate(icon, { transform: ["rotate(-120deg) scale(0.4)", "rotate(0deg) scale(1)"], opacity: [0, 1] }, { duration: 0.5, ease: [0.22, 1, 0.36, 1] });
+    }
   }, [t.dark]);
 
   useEffect(() => {
@@ -147,6 +160,9 @@ function App() {
         {page ? page.C() : (<><Hero /><Explore pages={PAGES.map((p) => ({ path: p.path, label: UI[p.k], desc: UI[p.d] }))} /></>)}
       </main>
       <SiteFooter />
+      <div className={`lang-overlay ${switching ? "on" : ""}`} aria-hidden="true">
+        <span className="lang-spinner" />
+      </div>
     </>
   );
 }

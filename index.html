@@ -122,6 +122,15 @@
   .page-home .hero { padding-bottom: var(--s8); }
   .page-home .explore { border-top: 1px solid var(--line); padding-top: var(--s8); min-height: 0; }
   main:focus { outline: none; }
+  body { transition: background-color .35s ease, color .35s ease; }
+  .theme-icon { display: block; }
+  .nav-theme-toggle:active .theme-icon { transform: scale(.85); }
+  .avatar { display: block; width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin-bottom: var(--s4); border: 1px solid var(--line); background: var(--bg-soft); }
+  .lang-overlay { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--bg); opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s linear .35s; }
+  .lang-overlay.on { opacity: 1; visibility: visible; transition: opacity .35s ease; }
+  .lang-spinner { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: lang-spin .7s linear infinite; }
+  @keyframes lang-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .lang-overlay, body { transition: none; } .lang-spinner { animation: none; } }
   .nav-actions { display: flex; align-items: center; gap: var(--s1); }
   .flag { border-radius: 2px; box-shadow: 0 0 0 1px var(--line); flex-shrink: 0; }
   html[lang="ar"] body { font-family: 'IBM Plex Sans Arabic', var(--sans); line-height: 1.85; }
@@ -287,11 +296,11 @@
   <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
 
-  <script src="vendor/motion.js?v=10"></script>
-  <script src="portfolio-data.js?v=10"></script>
-  <script src="portfolio-i18n.js?v=10"></script>
-  <script type="text/babel" src="tweaks-panel.js?v=10"></script>
-  <script type="text/babel" src="portfolio-sections.js?v=10"></script>
-  <script type="text/babel" src="portfolio-app.js?v=10"></script>
+  <script src="vendor/motion.js?v=11"></script>
+  <script src="portfolio-data.js?v=11"></script>
+  <script src="portfolio-i18n.js?v=11"></script>
+  <script type="text/babel" src="tweaks-panel.js?v=11"></script>
+  <script type="text/babel" src="portfolio-sections.js?v=11"></script>
+  <script type="text/babel" src="portfolio-app.js?v=11"></script>
 </body>
 </html>
